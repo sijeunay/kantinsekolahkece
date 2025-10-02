@@ -1,236 +1,455 @@
-import React, { useState, useEffect } from 'react';
-import { Home, UtensilsCrossed, ScrollText, BookOpen, ChevronLeft, UserCircle, ShoppingCart, X, QrCode, Store, LogIn, LogOut, Eye, EyeOff, ShieldCheck, PlusCircle, Trash2, Edit, Users, Award, Ticket } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Sehat SMAN 1 Dramaga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Menggunakan style tag untuk font dari Google Fonts jika diperlukan, 
+           tapi untuk kesederhanaan, kita akan menggunakan font default sans-serif dari Tailwind */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50">
 
-// --- MOCK DATA ---
-const initialUsers = [
-    { id: 1, username: 'admin', password: 'admin123', role: 'admin' },
-    { id: 2, username: 'guru', password: 'guru123', role: 'guru', points: 150, vouchers: [] },
-    { id: 3, username: 'siswa', password: 'siswa123', role: 'siswa', points: 85, vouchers: [] },
-];
-
-const initialFoodData = [
-  // Existing Menu
-  { id: 1, name: "Nasi Goreng Sehat", price: 15000, image: "https://placehold.co/600x400/f472b6/ffffff?text=Nasi+Goreng", description: "Nasi goreng rendah minyak dengan sayuran segar dan tanpa MSG.", category: "Makanan", nutrition: { calories: 350, protein: 15, sugar: 5, fat: 10 }, allergens: ["Telur"], tags: ["Sehat", "Favorit"]},
-  { id: 2, name: "Salad Buah Segar", price: 12000, image: "https://placehold.co/600x400/84cc16/ffffff?text=Salad+Buah", description: "Potongan buah segar dengan saus yogurt rendah lemak.", category: "Makanan", nutrition: { calories: 180, protein: 5, sugar: 15, fat: 2 }, allergens: ["Susu (yogurt)"], tags: ["Sehat", "Bebas Gluten"]},
-  { id: 3, name: "Soto Ayam Bening", price: 14000, image: "https://placehold.co/600x400/22d3ee/ffffff?text=Soto+Ayam", description: "Soto ayam hangat dengan kuah bening kaya rempah.", category: "Makanan", nutrition: { calories: 300, protein: 20, sugar: 2, fat: 8 }, allergens: ["Seledri"], tags: ["Sehat", "Comfort Food"]},
-  { id: 30, name: "Burger Mini", price: 13000, image: "https://placehold.co/600x400/e11d48/ffffff?text=Burger", description: "Burger daging sapi dengan roti bun empuk dan sayuran.", category: "Makanan", nutrition: { calories: 400, protein: 20, sugar: 8, fat: 20 }, allergens: ["Gluten", "Susu"], tags: ["Populer"]},
-  { id: 31, name: "Pizza Slice", price: 15000, image: "https://placehold.co/600x400/be123c/ffffff?text=Pizza", description: "Satu potong pizza dengan topping sosis dan keju mozzarella.", category: "Makanan", nutrition: { calories: 380, protein: 15, sugar: 6, fat: 18 }, allergens: ["Gluten", "Susu"], tags: ["Populer"]},
-  { id: 32, name: "Spaghetti Bolognese", price: 16000, image: "https://placehold.co/600x400/dc2626/ffffff?text=Spaghetti", description: "Pasta spaghetti dengan saus daging tomat klasik.", category: "Makanan", nutrition: { calories: 480, protein: 20, sugar: 12, fat: 15 }, allergens: ["Gluten"], tags: ["Favorit"]},
-  { id: 33, name: "Pocari Sweat", price: 7000, image: "https://placehold.co/600x400/38bdf8/ffffff?text=Pocari", description: "Minuman isotonik untuk menggantikan cairan tubuh.", category: "Minuman", nutrition: { calories: 60, protein: 0, sugar: 15, fat: 0 }, allergens: [], tags: ["Minuman", "Sehat"]},
-];
-
-const articlesData = [
-    { id: 1, title: "Kenapa Sarapan Itu Penting?", summary: "Sarapan memberikan 'bahan bakar' awal bagi otak dan tubuh...", content: "Sarapan memberikan 'bahan bakar' awal bagi otak dan tubuh setelah berpuasa semalaman. Melewatkan sarapan dapat mengganggu konsentrasi belajar dan membuat tubuh cepat lelah." },
-    { id: 2, title: "Bahaya Makanan Ultra-Proses", summary: "Makanan ultra-proses seringkali tinggi gula, garam, dan lemak...", content: "Makanan ultra-proses seperti minuman bersoda, keripik, dan makanan cepat saji seringkali tinggi gula, garam, dan lemak tidak sehat. Konsumsi berlebihan dapat meningkatkan risiko obesitas." },
-];
-
-const voucherTiers = [
-    { points: 100, name: "Diskon 20%", description: "Tukar 100 poin untuk diskon 20%." },
-    { points: 250, name: "Diskon 50%", description: "Tukar 250 poin untuk diskon 50%." },
-    { points: 500, name: "Gratis Es Teh", description: "Tukar 500 poin untuk Es Teh gratis." },
-];
-
-
-// --- AUTH & LOGIN COMPONENTS ---
-const LoginPage = ({ onLogin, users, navigateToAuth }) => {
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-
-    const handleLogin = (e) => {
-        e.preventDefault();
-        const user = users.find(u => u.username === username && u.password === password);
-        if (user) onLogin(user);
-        else setError('Username atau password salah!');
-    };
-    return (<div className="flex flex-col items-center justify-center min-h-screen bg-pink-50 p-4"><div className="w-full max-w-sm"><img src="https://placehold.co/100x100/ffffff/db2777?text=Logo" alt="Logo" className="mx-auto mb-4 rounded-full" /><h1 className="text-2xl font-bold text-center text-pink-600">Selamat Datang!</h1><p className="text-center text-gray-500 mb-6">Masuk ke akun Kantin Sehat-mu</p><form onSubmit={handleLogin} className="bg-white shadow-lg rounded-2xl p-6">{error && <p className="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm">{error}</p>}<div className="mb-4"><label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="username">Username</label><input id="username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400" placeholder="cth: siswa" required /></div><div className="mb-6 relative"><label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="password">Password</label><input id="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400" placeholder="cth: siswa123" required /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 top-7 pr-3 flex items-center text-sm leading-5">{showPassword ? <EyeOff className="h-5 w-5 text-gray-500" /> : <Eye className="h-5 w-5 text-gray-500" />}</button></div><button type="submit" className="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-4 rounded-full transition-colors flex items-center justify-center gap-2"><LogIn size={20} /> Masuk</button></form><p className="text-center text-gray-500 text-sm mt-4">Tidak bisa login? Hubungi admin.</p></div></div>);
-};
-
-
-// --- ADMIN COMPONENTS ---
-const AdminDashboardPage = ({ foodData, setFoodData, users, setUsers }) => {
-    const [view, setView] = useState('menu'); // 'menu' or 'users'
+    <div id="app" class="max-w-md mx-auto bg-white shadow-2xl min-h-screen">
+        <!-- Konten Aplikasi akan dirender di sini oleh JavaScript -->
+    </div>
     
-    // State for managing food items
-    const [newFood, setNewFood] = useState({ name: '', price: '', category: 'Makanan', image: 'https://placehold.co/600x400/cccccc/ffffff?text=Menu+Baru' });
-    const handleAddFood = (e) => {
-        e.preventDefault();
-        setFoodData([...foodData, { ...newFood, id: Date.now(), price: parseInt(newFood.price), tags: [], nutrition: {}, allergens: [] }]);
-        setNewFood({ name: '', price: '', category: 'Makanan', image: 'https://placehold.co/600x400/cccccc/ffffff?text=Menu+Baru' }); // Reset form
-    };
-    const handleDeleteFood = (id) => setFoodData(foodData.filter(food => food.id !== id));
-
-    // State for managing users
-    const [newUser, setNewUser] = useState({ username: '', password: '', role: 'siswa' });
-    const handleAddUser = (e) => {
-        e.preventDefault();
-        setUsers([...users, { ...newUser, id: Date.now(), points: 0, vouchers: [] }]);
-        setNewUser({ username: '', password: '', role: 'siswa' });
-    };
-    const handleDeleteUser = (id) => setUsers(users.filter(user => user.id !== id));
-
-    return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">Dashboard Admin</h1>
-            <div className="flex border-b mb-4">
-                <button onClick={() => setView('menu')} className={`px-4 py-2 font-semibold ${view === 'menu' ? 'border-b-2 border-pink-500 text-pink-500' : 'text-gray-500'}`}>Kelola Menu</button>
-                <button onClick={() => setView('users')} className={`px-4 py-2 font-semibold ${view === 'users' ? 'border-b-2 border-pink-500 text-pink-500' : 'text-gray-500'}`}>Kelola Pengguna</button>
-            </div>
-
-            {view === 'menu' && (
-                <div>
-                    <form onSubmit={handleAddFood} className="bg-white p-4 rounded-lg shadow-md mb-4 space-y-3">
-                        <h3 className="font-bold">Tambah Menu Baru</h3>
-                        <input value={newFood.name} onChange={e => setNewFood({...newFood, name: e.target.value})} placeholder="Nama Makanan" className="w-full p-2 border rounded" required/>
-                        <input value={newFood.price} onChange={e => setNewFood({...newFood, price: e.target.value})} type="number" placeholder="Harga" className="w-full p-2 border rounded" required/>
-                        <select value={newFood.category} onChange={e => setNewFood({...newFood, category: e.target.value})} className="w-full p-2 border rounded">
-                            <option value="Makanan">Makanan</option>
-                            <option value="Minuman">Minuman</option>
-                        </select>
-                        <button type="submit" className="w-full bg-pink-500 text-white font-bold p-2 rounded-lg">Tambah Menu</button>
-                    </form>
-                    <div>{foodData.map(food => (<div key={food.id} className="flex justify-between items-center bg-white p-2 mb-2 rounded shadow"><p>{food.name}</p><button onClick={() => handleDeleteFood(food.id)} className="text-red-500"><Trash2 size={20}/></button></div>))}</div>
-                </div>
-            )}
-
-            {view === 'users' && (
-                 <div>
-                    <form onSubmit={handleAddUser} className="bg-white p-4 rounded-lg shadow-md mb-4 space-y-3">
-                         <h3 className="font-bold">Tambah Pengguna Baru</h3>
-                         <input value={newUser.username} onChange={e => setNewUser({...newUser, username: e.target.value})} placeholder="Username" className="w-full p-2 border rounded" required/>
-                         <input value={newUser.password} onChange={e => setNewUser({...newUser, password: e.target.value})} placeholder="Password" className="w-full p-2 border rounded" required/>
-                         <select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value})} className="w-full p-2 border rounded">
-                             <option value="siswa">Siswa</option>
-                             <option value="guru">Guru</option>
-                         </select>
-                         <button type="submit" className="w-full bg-pink-500 text-white font-bold p-2 rounded-lg">Tambah Pengguna</button>
-                    </form>
-                     <div>{users.filter(u => u.role !== 'admin').map(user => (<div key={user.id} className="flex justify-between items-center bg-white p-2 mb-2 rounded shadow"><p>{user.username} ({user.role})</p><button onClick={() => handleDeleteUser(user.id)} className="text-red-500"><Trash2 size={20}/></button></div>))}</div>
-                </div>
-            )}
-        </div>
-    );
-};
+    <!-- Modal Pembayaran (Struktur Awal) -->
+    <div id="payment-modal-container" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <!-- Konten Modal akan diisi oleh JavaScript -->
+    </div>
 
 
-// --- GENERAL COMPONENTS ---
-const PaymentModal = ({ food, onClose, onPaymentSuccess }) => {
-    const [paymentMethod, setPaymentMethod] = useState('offline');
-    const [isConfirmed, setIsConfirmed] = useState(false);
-    const handleConfirm = () => { setIsConfirmed(true); setTimeout(() => onPaymentSuccess(paymentMethod), 2000); };
-    if (isConfirmed) return (<div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"><div className="bg-white rounded-2xl shadow-xl w-full max-w-sm text-center p-8"><h2 className="text-2xl font-bold text-green-500 mb-2">Pesanan Berhasil!</h2><p className="text-gray-600">Terima kasih! Poinmu telah ditambahkan.</p><p className="text-sm text-gray-500 mt-1">Nomor Antrian: <span className="font-bold">#{(Math.floor(Math.random() * 900) + 100)}</span></p></div></div>)
-    return (<div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"><div className="bg-white rounded-2xl shadow-xl w-full max-w-sm relative"><button onClick={onClose} className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><X size={24} /></button><div className="p-6"><h2 className="text-xl font-bold text-gray-800 text-center mb-2">Konfirmasi Pesanan</h2><div className="bg-gray-100 p-3 rounded-lg flex items-center mb-4"><img src={food.image} alt={food.name} className="w-16 h-16 rounded-md object-cover" /><div className="ml-3"><h3 className="font-semibold text-gray-800">{food.name}</h3><p className="font-bold text-pink-500">Rp {food.price.toLocaleString('id-ID')}</p></div></div><h3 className="font-semibold text-gray-700 mb-2">Pilih Metode Pembayaran</h3><div className="flex gap-2 mb-4"><button onClick={() => setPaymentMethod('offline')} className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all ${paymentMethod === 'offline' ? 'border-pink-500 bg-pink-50' : 'border-gray-200'}`}><Store size={20} /> <span className="font-semibold">Bayar di Kasir</span></button><button onClick={() => setPaymentMethod('online')} className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all ${paymentMethod === 'online' ? 'border-pink-500 bg-pink-50' : 'border-gray-200'}`}><QrCode size={20} /> <span className="font-semibold">QRIS</span></button></div><button onClick={handleConfirm} className="w-full mt-4 bg-pink-500 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-pink-600 transition-colors">Konfirmasi & Pesan</button></div></div></div>)
-}
-const MenuItem = ({ food, onSelect }) => (<div onClick={() => onSelect(food)} className="bg-white rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group"><img src={food.image} alt={food.name} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300" /><div className="p-3"><h3 className="font-bold text-md text-gray-800 truncate">{food.name}</h3><p className="font-semibold text-pink-500 mt-1">Rp {food.price.toLocaleString('id-ID')}</p></div></div>);
-const HomePage = ({ navigateTo, currentUser }) => (<div className="p-4"><div className="flex justify-between items-center mb-4"><div><h1 className="text-2xl font-bold text-gray-800">Hai, {currentUser.username}!</h1><p className="text-gray-500 capitalize">{currentUser.role}</p></div><img src="https://placehold.co/60x60/ffffff/db2777?text=Logo" alt="Logo SMAN 1 Dramaga" className="rounded-full" /></div><div className="bg-gradient-to-r from-green-400 to-pink-400 p-6 rounded-2xl shadow-lg text-white text-center"><h3 className="text-xl font-bold">Makan Sehat, Belajar Hebat!</h3><p className="mt-2">Temukan menu sehat dan lezat setiap hari.</p></div><button onClick={() => navigateTo('menu')} className="mt-6 w-full bg-pink-500 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-pink-600 transition-colors flex items-center justify-center gap-2"><UtensilsCrossed size={20} /> Lihat Menu Hari Ini</button></div>);
-const MenuPage = ({ onSelectFood, foodData }) => {
-    const [filter, setFilter] = useState('Semua');
-    const filteredFood = foodData.filter(item => {
-        if (filter === 'Semua') return true;
-        if (filter === 'Jajanan') return item.tags.includes('Jajanan');
-        return item.category === filter;
-    });
-    return (<div className="p-4"><h1 className="text-2xl font-bold text-gray-800 mb-4">Menu Kantin</h1><div className="flex space-x-2 mb-4 overflow-x-auto pb-2"><button onClick={() => setFilter('Semua')} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold ${filter === 'Semua' ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-700'}`}>Semua</button><button onClick={() => setFilter('Makanan')} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold ${filter === 'Makanan' ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-700'}`}>Makanan</button><button onClick={() => setFilter('Minuman')} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold ${filter === 'Minuman' ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-700'}`}>Minuman</button></div><div className="grid grid-cols-2 gap-4">{filteredFood.map(food => (<MenuItem key={food.id} food={food} onSelect={onSelectFood} />))}</div></div>);
-};
-const DetailPage = ({ food, onBack, onOrder, currentUser }) => {
-    return (<div><div className="relative"><img src={food.image} alt={food.name} className="w-full h-60 object-cover" /><button onClick={onBack} className="absolute top-4 left-4 bg-white/70 backdrop-blur-sm p-2 rounded-full shadow-md"><ChevronLeft className="text-gray-800" /></button></div><div className="p-4"><h1 className="text-3xl font-bold text-gray-800">{food.name}</h1><p className="font-bold text-2xl text-pink-500 mt-2">Rp {food.price.toLocaleString('id-ID')}</p><p className="text-gray-600 mt-4">{food.description}</p>{currentUser.role !== 'admin' && (<div className="mt-8"><button onClick={() => onOrder(food)} className="w-full bg-pink-500 text-white font-bold py-4 px-5 rounded-full shadow-lg hover:bg-pink-600 transition-colors flex items-center justify-center gap-2"><ShoppingCart size={20} />Pesan & Bayar</button></div>)}</div></div>);
-};
-const EducationPage = () => (<div className="p-4"><h1 className="text-2xl font-bold text-gray-800 mb-4">Edukasi Gizi</h1><div className="space-y-4">{articlesData.map(article => (<div key={article.id} className="bg-white p-4 rounded-xl shadow-md"><h2 className="font-bold text-lg text-pink-500">{article.title}</h2><p className="text-gray-600 mt-1 text-sm">{article.summary}</p></div>))}</div></div>);
-const HistoryPage = () => (<div className="p-4"><h1 className="text-2xl font-bold text-gray-800 mb-4">Riwayat Pesanan</h1><div className="bg-white p-6 rounded-xl shadow-md text-center text-gray-500"><ScrollText size={48} className="mx-auto mb-4 text-gray-400" /><p>Belum ada riwayat pesanan.</p></div></div>);
-const ProfilePage = ({ currentUser, onLogout, onRedeemVoucher }) => (
-    <div className="p-4"><h1 className="text-2xl font-bold text-gray-800 mb-4">Profil Saya</h1><div className="bg-white p-6 rounded-xl shadow-md text-center mb-4"><UserCircle size={64} className="mx-auto mb-4 text-pink-400" /><h2 className="text-xl font-bold">{currentUser.username}</h2><p className="capitalize bg-pink-100 text-pink-800 px-3 py-1 rounded-full inline-block mt-2 text-sm font-semibold">{currentUser.role}</p>{currentUser.role !== 'admin' && (<div className="mt-4"><p className="text-2xl font-bold text-yellow-500">{currentUser.points} Poin</p></div>)}</div>
-    {currentUser.role !== 'admin' && (
-    <>
-        <div className="mb-4">
-            <h3 className="font-bold text-lg mb-2">Tukar Poin</h3>
-            <div className="space-y-2">
-                {voucherTiers.map(tier => (
-                    <div key={tier.name} className="bg-white p-3 rounded-lg shadow flex justify-between items-center">
-                        <div>
-                            <p className="font-semibold">{tier.name}</p>
-                            <p className="text-sm text-gray-500">{tier.description}</p>
-                        </div>
-                        <button onClick={() => onRedeemVoucher(tier)} disabled={currentUser.points < tier.points} className="bg-green-500 text-white font-bold px-4 py-1 rounded-full text-sm disabled:bg-gray-300">Tukar</button>
+    <script>
+        // --- ICONS (SVG) ---
+        const icons = {
+            home: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+            utensils: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3z"/></svg>`,
+            history: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 4-4-4-3 3"/></svg>`,
+            education: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+            profile: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+            admin: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+            login: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>`,
+            logout: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
+            chevronLeft: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+            shoppingCart: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+            trash: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`
+        };
+
+        // --- MOCK DATA ---
+        const initialUsers = [
+            { id: 1, username: 'admin', password: 'admin123', role: 'admin' },
+            { id: 2, username: 'guru', password: 'guru123', role: 'guru', points: 150, vouchers: [] },
+            { id: 3, username: 'siswa', password: 'siswa123', role: 'siswa', points: 85, vouchers: [] },
+        ];
+        const initialFoodData = [
+            { id: 1, name: "Nasi Goreng Sehat", price: 15000, image: "https://placehold.co/600x400/f472b6/ffffff?text=Nasi+Goreng", description: "Nasi goreng rendah minyak dengan sayuran segar dan tanpa MSG.", category: "Makanan", tags: ["Sehat", "Favorit"]},
+            { id: 2, name: "Salad Buah Segar", price: 12000, image: "https://placehold.co/600x400/84cc16/ffffff?text=Salad+Buah", description: "Potongan buah segar dengan saus yogurt rendah lemak.", category: "Makanan", tags: ["Sehat", "Bebas Gluten"]},
+            { id: 3, name: "Soto Ayam Bening", price: 14000, image: "https://placehold.co/600x400/22d3ee/ffffff?text=Soto+Ayam", description: "Soto ayam hangat dengan kuah bening kaya rempah.", category: "Makanan", tags: ["Sehat", "Comfort Food"]},
+            { id: 30, name: "Burger Mini", price: 13000, image: "https://placehold.co/600x400/e11d48/ffffff?text=Burger", description: "Burger daging sapi dengan roti bun empuk dan sayuran.", category: "Makanan", tags: ["Populer"]},
+            { id: 31, name: "Pizza Slice", price: 15000, image: "https://placehold.co/600x400/be123c/ffffff?text=Pizza", description: "Satu potong pizza dengan topping sosis dan keju mozzarella.", category: "Makanan", tags: ["Populer"]},
+            { id: 32, name: "Spaghetti Bolognese", price: 16000, image: "https://placehold.co/600x400/dc2626/ffffff?text=Spaghetti", description: "Pasta spaghetti dengan saus daging tomat klasik.", category: "Makanan", tags: ["Favorit"]},
+            { id: 33, name: "Pocari Sweat", price: 7000, image: "https://placehold.co/600x400/38bdf8/ffffff?text=Pocari", description: "Minuman isotonik untuk menggantikan cairan tubuh.", category: "Minuman", tags: ["Minuman", "Sehat"]},
+        ];
+        const articlesData = [
+            { id: 1, title: "Kenapa Sarapan Itu Penting?", summary: "Sarapan memberikan 'bahan bakar' awal bagi otak dan tubuh..." },
+            { id: 2, title: "Bahaya Makanan Ultra-Proses", summary: "Makanan ultra-proses seringkali tinggi gula, garam, dan lemak..." },
+        ];
+        const voucherTiers = [
+            { points: 100, name: "Diskon 20%", description: "Tukar 100 poin untuk diskon 20%." },
+            { points: 250, name: "Diskon 50%", description: "Tukar 250 poin untuk diskon 50%." },
+            { points: 500, name: "Gratis Es Teh", description: "Tukar 500 poin untuk Es Teh gratis." },
+        ];
+
+        // --- APLICATION STATE ---
+        let state = {
+            currentPage: 'login', // Default page
+            currentUser: null,
+            users: [...initialUsers],
+            foodData: [...initialFoodData],
+            selectedFoodId: null,
+            foodToOrderId: null,
+        };
+
+        const appContainer = document.getElementById('app');
+        const modalContainer = document.getElementById('payment-modal-container');
+
+        // --- RENDER FUNCTIONS ---
+        
+        function renderLoginPage() {
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-pink-50 p-4">
+                    <div class="w-full max-w-sm">
+                        <img src="https://placehold.co/100x100/ffffff/db2777?text=Logo" alt="Logo" class="mx-auto mb-4 rounded-full" />
+                        <h1 class="text-2xl font-bold text-center text-pink-600">Selamat Datang!</h1>
+                        <p class="text-center text-gray-500 mb-6">Masuk ke akun Kantin Sehat-mu</p>
+                        <form onsubmit="handleLogin(event)" class="bg-white shadow-lg rounded-2xl p-6">
+                            <div id="login-error" class="hidden bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm"></div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="username">Username</label>
+                                <input id="username" name="username" type="text" class="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400" placeholder="cth: siswa" required />
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="password">Password</label>
+                                <input id="password" name="password" type="password" class="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400" placeholder="cth: siswa123" required />
+                            </div>
+                            <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-4 rounded-full transition-colors flex items-center justify-center gap-2">
+                                ${icons.login} Masuk
+                            </button>
+                        </form>
+                        <p class="text-center text-gray-500 text-sm mt-4">Tidak bisa login? Hubungi admin.</p>
                     </div>
-                ))}
-            </div>
-        </div>
-        <div className="mb-4">
-            <h3 className="font-bold text-lg mb-2">Voucher Saya</h3>
-             {currentUser.vouchers.length > 0 ? (
-                 <div className="space-y-2">{currentUser.vouchers.map((voucher, index) => <div key={index} className="bg-yellow-100 p-3 rounded-lg shadow text-yellow-800 font-semibold">{voucher.name}</div>)}</div>
-             ) : ( <p className="text-gray-500 text-sm">Anda belum memiliki voucher.</p> )}
-        </div>
-    </>
-    )}
-    <button onClick={onLogout} className="w-full bg-gray-700 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"><LogOut size={20} /> Keluar</button></div>
-);
-const BottomNavBar = ({ activePage, navigateTo, currentUser }) => {
-  const navItems = [
-    { id: 'home', icon: Home, label: 'Beranda', roles: ['admin', 'guru', 'siswa'] },
-    { id: 'menu', icon: UtensilsCrossed, label: 'Menu', roles: ['admin', 'guru', 'siswa'] },
-    { id: 'history', icon: ScrollText, label: 'Riwayat', roles: ['guru', 'siswa'] },
-    { id: 'education', icon: BookOpen, label: 'Edukasi', roles: ['admin', 'guru', 'siswa'] },
-    { id: 'admin', icon: ShieldCheck, label: 'Admin', roles: ['admin'] },
-    { id: 'profile', icon: UserCircle, label: 'Profil', roles: ['admin', 'guru', 'siswa'] },
-  ];
-  const filteredNav = navItems.filter(item => item.roles.includes(currentUser.role));
-  return (<div className="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.1)]"><div className="flex justify-around max-w-md mx-auto">{filteredNav.map(item => (<button key={item.id} onClick={() => navigateTo(item.id)} className={`flex flex-col items-center justify-center w-full pt-3 pb-2 transition-colors ${activePage === item.id ? 'text-pink-500' : 'text-gray-400'}`}><item.icon size={24} /><span className="text-xs mt-1">{item.label}</span></button>))}</div></div>);
-};
+                </div>
+            `;
+        }
 
-// --- MAIN APP COMPONENT ---
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [currentUser, setCurrentUser] = useState(null);
-  const [authPage, setAuthPage] = useState('login');
-  const [users, setUsers] = useState(initialUsers);
-  const [foodData, setFoodData] = useState(initialFoodData);
-  const [selectedFood, setSelectedFood] = useState(null);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [foodToOrder, setFoodToOrder] = useState(null);
+        function renderHomePage() {
+            return `
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Hai, ${state.currentUser.username}!</h1>
+                            <p class="text-gray-500 capitalize">${state.currentUser.role}</p>
+                        </div>
+                        <img src="https://placehold.co/60x60/ffffff/db2777?text=Logo" alt="Logo SMAN 1 Dramaga" class="rounded-full" />
+                    </div>
+                    <div class="bg-gradient-to-r from-green-400 to-pink-400 p-6 rounded-2xl shadow-lg text-white text-center">
+                        <h3 class="text-xl font-bold">Makan Sehat, Belajar Hebat!</h3>
+                        <p class="mt-2">Temukan menu sehat dan lezat setiap hari.</p>
+                    </div>
+                    <button onclick="navigateTo('menu')" class="mt-6 w-full bg-pink-500 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-pink-600 transition-colors flex items-center justify-center gap-2">
+                        ${icons.utensils} Lihat Menu Hari Ini
+                    </button>
+                </div>
+            `;
+        }
 
-  const navigateTo = (page) => { setCurrentPage(page); window.scrollTo(0, 0); };
-  const handleLogin = (user) => { setCurrentUser(user); setCurrentPage('home'); };
-  const handleLogout = () => { setCurrentUser(null); setAuthPage('login'); };
-  const handleSelectFood = (food) => { setSelectedFood(food); navigateTo('detail'); };
-  const handleBackToMenu = () => { setSelectedFood(null); navigateTo('menu'); };
-  const handleOrder = (food) => { setFoodToOrder(food); setIsPaymentModalOpen(true); };
-  const handleCloseModal = () => { setIsPaymentModalOpen(false); setFoodToOrder(null); };
+        function renderMenuPage() {
+            // NOTE: Filter logic needs to be handled via functions and re-rendering
+            const menuItems = state.foodData.map(food => `
+                <div onclick="selectFood(${food.id})" class="bg-white rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group">
+                    <img src="${food.image}" alt="${food.name}" class="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div class="p-3">
+                        <h3 class="font-bold text-md text-gray-800 truncate">${food.name}</h3>
+                        <p class="font-semibold text-pink-500 mt-1">Rp ${food.price.toLocaleString('id-ID')}</p>
+                    </div>
+                </div>
+            `).join('');
 
-  const handlePaymentSuccess = () => {
-      const pointsEarned = Math.floor(foodToOrder.price / 1000);
-      setUsers(users.map(u => u.id === currentUser.id ? { ...u, points: u.points + pointsEarned } : u));
-      setCurrentUser(prev => ({...prev, points: prev.points + pointsEarned }));
-      handleCloseModal();
-      navigateTo('history');
-  };
+            return `
+                <div class="p-4">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Menu Kantin</h1>
+                    <div class="grid grid-cols-2 gap-4">
+                        ${menuItems}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderDetailPage() {
+            const food = state.foodData.find(f => f.id === state.selectedFoodId);
+            if (!food) return renderMenuPage(); // Fallback
+            
+            return `
+                 <div>
+                    <div class="relative">
+                        <img src="${food.image}" alt="${food.name}" class="w-full h-60 object-cover" />
+                        <button onclick="navigateTo('menu')" class="absolute top-4 left-4 bg-white/70 backdrop-blur-sm p-2 rounded-full shadow-md">${icons.chevronLeft}</button>
+                    </div>
+                    <div class="p-4">
+                        <h1 class="text-3xl font-bold text-gray-800">${food.name}</h1>
+                        <p class="font-bold text-2xl text-pink-500 mt-2">Rp ${food.price.toLocaleString('id-ID')}</p>
+                        <p class="text-gray-600 mt-4">${food.description}</p>
+                        ${state.currentUser.role !== 'admin' ? `
+                        <div class="mt-8">
+                            <button onclick="orderFood(${food.id})" class="w-full bg-pink-500 text-white font-bold py-4 px-5 rounded-full shadow-lg hover:bg-pink-600 transition-colors flex items-center justify-center gap-2">
+                                ${icons.shoppingCart} Pesan & Bayar
+                            </button>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderAdminDashboard() {
+            // A simplified version. A full implementation would need its own state management for the forms.
+            const menuList = state.foodData.map(food => `
+                <div class="flex justify-between items-center bg-white p-2 mb-2 rounded shadow">
+                    <p>${food.name}</p>
+                    <button onclick="deleteFood(${food.id})" class="text-red-500">${icons.trash}</button>
+                </div>`).join('');
 
-  const handleRedeemVoucher = (voucher) => {
-      if (currentUser.points >= voucher.points) {
-          const newPoints = currentUser.points - voucher.points;
-          const updatedUser = { ...currentUser, points: newPoints, vouchers: [...currentUser.vouchers, voucher] };
-          setCurrentUser(updatedUser);
-          setUsers(users.map(u => u.id === currentUser.id ? updatedUser : u));
-          alert("Voucher berhasil ditukar!");
-      }
-  };
-  
-  if (!currentUser) return <LoginPage onLogin={handleLogin} users={users} />;
+            const userList = state.users.filter(u => u.role !== 'admin').map(user => `
+                 <div class="flex justify-between items-center bg-white p-2 mb-2 rounded shadow">
+                    <p>${user.username} (${user.role})</p>
+                    <button onclick="deleteUser(${user.id})" class="text-red-500">${icons.trash}</button>
+                </div>
+            `).join('');
 
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home': return <HomePage navigateTo={navigateTo} currentUser={currentUser} />;
-      case 'menu': return <MenuPage onSelectFood={handleSelectFood} foodData={foodData} />;
-      case 'detail': return <DetailPage food={selectedFood} onBack={handleBackToMenu} onOrder={handleOrder} currentUser={currentUser} />;
-      case 'history': return <HistoryPage />;
-      case 'education': return <EducationPage />;
-      case 'profile': return <ProfilePage currentUser={currentUser} onLogout={handleLogout} onRedeemVoucher={handleRedeemVoucher} />;
-      case 'admin': return currentUser.role === 'admin' ? <AdminDashboardPage foodData={foodData} setFoodData={setFoodData} users={users} setUsers={setUsers} /> : <HomePage navigateTo={navigateTo} currentUser={currentUser} />;
-      default: return <HomePage navigateTo={navigateTo} currentUser={currentUser}/>;
-    }
-  };
+            return `
+                <div class="p-4">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Dashboard Admin</h1>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-2">Kelola Menu</h3>
+                        <form onsubmit="addFood(event)" class="bg-gray-50 p-4 rounded-lg space-y-2">
+                            <input name="name" placeholder="Nama Makanan" class="w-full p-2 border rounded" required>
+                            <input name="price" type="number" placeholder="Harga" class="w-full p-2 border rounded" required>
+                            <button type="submit" class="w-full bg-pink-500 text-white font-bold p-2 rounded-lg">Tambah Menu</button>
+                        </form>
+                        <div class="mt-4">${menuList}</div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Kelola Pengguna</h3>
+                        <form onsubmit="addUser(event)" class="bg-gray-50 p-4 rounded-lg space-y-2">
+                             <input name="username" placeholder="Username" class="w-full p-2 border rounded" required>
+                             <input name="password" placeholder="Password" class="w-full p-2 border rounded" required>
+                             <select name="role" class="w-full p-2 border rounded">
+                                 <option value="siswa">Siswa</option>
+                                 <option value="guru">Guru</option>
+                             </select>
+                             <button type="submit" class="w-full bg-pink-500 text-white font-bold p-2 rounded-lg">Tambah Pengguna</button>
+                        </form>
+                        <div class="mt-4">${userList}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderProfilePage() {
+            const user = state.currentUser;
+            const vouchersHTML = user.vouchers && user.vouchers.length > 0
+                ? user.vouchers.map(v => `<div class="bg-yellow-100 p-3 rounded-lg shadow text-yellow-800 font-semibold">${v.name}</div>`).join('')
+                : `<p class="text-gray-500 text-sm">Anda belum memiliki voucher.</p>`;
 
-  return (<div className="font-sans bg-slate-50 min-h-screen"><div className="max-w-md mx-auto bg-white shadow-2xl"><main className="pb-20">{renderPage()}</main>{isPaymentModalOpen && foodToOrder && (<PaymentModal food={foodToOrder} onClose={handleCloseModal} onPaymentSuccess={handlePaymentSuccess}/>)}<BottomNavBar activePage={currentPage} navigateTo={navigateTo} currentUser={currentUser} /></div></div>);
-}
+            const redeemHTML = voucherTiers.map(tier => `
+                <div class="bg-white p-3 rounded-lg shadow flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold">${tier.name}</p>
+                        <p class="text-sm text-gray-500">${tier.description}</p>
+                    </div>
+                    <button onclick="redeemVoucher(${tier.points})" ${user.points < tier.points ? 'disabled' : ''} class="bg-green-500 text-white font-bold px-4 py-1 rounded-full text-sm disabled:bg-gray-300">Tukar</button>
+                </div>
+            `).join('');
 
+            return `
+                <div class="p-4">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Profil Saya</h1>
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center mb-4">
+                        ${icons.profile}
+                        <h2 class="text-xl font-bold">${user.username}</h2>
+                        <p class="capitalize bg-pink-100 text-pink-800 px-3 py-1 rounded-full inline-block mt-2 text-sm font-semibold">${user.role}</p>
+                        ${user.role !== 'admin' ? `<div class="mt-4"><p class="text-2xl font-bold text-yellow-500">${user.points} Poin</p></div>` : ''}
+                    </div>
+                     ${user.role !== 'admin' ? `
+                    <div class="mb-4">
+                        <h3 class="font-bold text-lg mb-2">Tukar Poin</h3>
+                        <div class="space-y-2">${redeemHTML}</div>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="font-bold text-lg mb-2">Voucher Saya</h3>
+                        <div class="space-y-2">${vouchersHTML}</div>
+                    </div>` : ''}
+                    <button onclick="handleLogout()" class="w-full bg-gray-700 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                        ${icons.logout} Keluar
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderBottomNavBar() {
+            const navItems = [
+                { id: 'home', icon: icons.home, label: 'Beranda', roles: ['admin', 'guru', 'siswa'] },
+                { id: 'menu', icon: icons.utensils, label: 'Menu', roles: ['admin', 'guru', 'siswa'] },
+                { id: 'profile', icon: icons.profile, label: 'Profil', roles: ['admin', 'guru', 'siswa'] },
+                { id: 'admin', icon: icons.admin, label: 'Admin', roles: ['admin'] },
+            ];
+
+            const filteredNav = navItems.filter(item => item.roles.includes(state.currentUser.role));
+            
+            const navButtons = filteredNav.map(item => `
+                <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center w-full pt-3 pb-2 transition-colors ${state.currentPage === item.id ? 'text-pink-500' : 'text-gray-400'}">
+                    ${item.icon}
+                    <span class="text-xs mt-1">${item.label}</span>
+                </button>
+            `).join('');
+
+            return `<div class="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.1)]"><div class="flex justify-around max-w-md mx-auto">${navButtons}</div></div>`;
+        }
+
+        function renderPaymentModal() {
+            const food = state.foodData.find(f => f.id === state.foodToOrderId);
+            if (!food) {
+                closeModal();
+                return;
+            }
+            modalContainer.innerHTML = `
+                 <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm relative">
+                    <button onclick="closeModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">&times;</button>
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-gray-800 text-center mb-2">Konfirmasi Pesanan</h2>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center mb-4">
+                            <img src="${food.image}" alt="${food.name}" class="w-16 h-16 rounded-md object-cover" />
+                            <div class="ml-3">
+                                <h3 class="font-semibold text-gray-800">${food.name}</h3>
+                                <p class="font-bold text-pink-500">Rp ${food.price.toLocaleString('id-ID')}</p>
+                            </div>
+                        </div>
+                        <button onclick="confirmPayment()" class="w-full mt-4 bg-pink-500 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-pink-600 transition-colors">
+                            Konfirmasi & Pesan
+                        </button>
+                    </div>
+                </div>
+            `;
+            modalContainer.classList.remove('hidden');
+        }
+
+        function render() {
+            let content = '';
+            let navBar = '';
+
+            if (!state.currentUser) {
+                content = renderLoginPage();
+            } else {
+                switch(state.currentPage) {
+                    case 'home': content = renderHomePage(); break;
+                    case 'menu': content = renderMenuPage(); break;
+                    case 'detail': content = renderDetailPage(); break;
+                    case 'admin': content = renderAdminDashboard(); break;
+                    case 'profile': content = renderProfilePage(); break;
+                    default: content = renderHomePage();
+                }
+                navBar = renderBottomNavBar();
+            }
+            
+            appContainer.innerHTML = content + navBar;
+        }
+
+        // --- EVENT HANDLERS & LOGIC ---
+        function navigateTo(page) {
+            state.currentPage = page;
+            render();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = event.target.username.value;
+            const password = event.target.password.value;
+            const user = state.users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                state.currentUser = user;
+                navigateTo('home');
+            } else {
+                const errorDiv = document.getElementById('login-error');
+                errorDiv.textContent = 'Username atau password salah!';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+        
+        function handleLogout() {
+            state.currentUser = null;
+            navigateTo('login');
+        }
+
+        function selectFood(id) {
+            state.selectedFoodId = id;
+            navigateTo('detail');
+        }
+
+        function orderFood(id) {
+            state.foodToOrderId = id;
+            renderPaymentModal();
+        }
+
+        function closeModal() {
+            state.foodToOrderId = null;
+            modalContainer.classList.add('hidden');
+            modalContainer.innerHTML = '';
+        }
+
+        function confirmPayment() {
+            const food = state.foodData.find(f => f.id === state.foodToOrderId);
+            const pointsEarned = Math.floor(food.price / 1000);
+            
+            // Update points for the current user
+            state.currentUser.points += pointsEarned;
+            // Update the user in the main users array
+            state.users = state.users.map(u => u.id === state.currentUser.id ? state.currentUser : u);
+
+            modalContainer.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm text-center p-8">
+                    <h2 class="text-2xl font-bold text-green-500 mb-2">Pesanan Berhasil!</h2>
+                    <p class="text-gray-600">Terima kasih! Poinmu telah ditambahkan.</p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                closeModal();
+                navigateTo('menu');
+            }, 2000);
+        }
+
+        function redeemVoucher(points) {
+            const voucher = voucherTiers.find(v => v.points === points);
+            if (voucher && state.currentUser.points >= points) {
+                state.currentUser.points -= points;
+                state.currentUser.vouchers.push(voucher);
+                state.users = state.users.map(u => u.id === state.currentUser.id ? state.currentUser : u);
+                alert("Voucher berhasil ditukar!");
+                render();
+            }
+        }
+
+        // Admin functions
+        function addFood(event) {
+            event.preventDefault();
+            const name = event.target.name.value;
+            const price = parseInt(event.target.price.value);
+            const newFood = {
+                id: Date.now(),
+                name,
+                price,
+                image: `https://placehold.co/600x400/cccccc/ffffff?text=${name.replace(' ', '+')}`,
+                description: "Deskripsi baru untuk item ini.",
+                category: "Makanan",
+                tags: []
+            };
+            state.foodData.push(newFood);
+            render();
+        }
+
+        function deleteFood(id) {
+            state.foodData = state.foodData.filter(f => f.id !== id);
+            render();
+        }
+
+        function addUser(event) {
+            event.preventDefault();
+            const newUser = {
+                id: Date.now(),
+                username: event.target.username.value,
+                password: event.target.password.value,
+                role: event.target.role.value,
+                points: 0,
+                vouchers: []
+            };
+            state.users.push(newUser);
+            render();
+        }
+        
+        function deleteUser(id) {
+            state.users = state.users.filter(u => u.id !== id);
+            render();
+        }
+
+        // --- INITIAL RENDER ---
+        document.addEventListener('DOMContentLoaded', render);
+
+    </script>
+</body>
+</html>
